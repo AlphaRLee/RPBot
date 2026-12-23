@@ -1,0 +1,7 @@
+# Discord bot authentication token
+token: aaa...
+
+#prefix: "&" # Official RPBot
+prefix: "^" # RPTester
+
+activity: "A Roleplay Attempt"
