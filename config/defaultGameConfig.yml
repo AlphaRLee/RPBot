@@ -1,0 +1,25 @@
+# config.yml
+# Configuration for this server's game
+
+roll:
+  rollAttribute: false
+
+map:
+  rowCount: 8
+  colCount: 8
+  rowHeight: 1
+  colWidth: 3
+  showBorders: true
+
+aliases:
+  str: "strength"
+  def: "defense"
+  agi: "agility"
+  ste: "stealth"
+  int: "intelligence"
+  comm: "com"
+  com: "communication"
+  lvl: "level"
+  exp: "experience"
+  health: "hp"
+  sta: "stamina"
