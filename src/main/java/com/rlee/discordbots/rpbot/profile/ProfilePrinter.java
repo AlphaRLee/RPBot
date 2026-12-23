@@ -3,7 +3,7 @@ package com.rlee.discordbots.rpbot.profile;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
-import net.dv8tion.jda.api.entities.MessageChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 
 /**
  * Utility class for printing out a profile

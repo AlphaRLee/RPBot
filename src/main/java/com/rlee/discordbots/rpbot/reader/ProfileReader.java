@@ -21,7 +21,7 @@ import com.rlee.discordbots.rpbot.regitstry.ProfileRegistry;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.entities.TextChannel;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 
 public class ProfileReader {
 	
@@ -70,12 +70,12 @@ public class ProfileReader {
 		}
 		
 		// TODO Implement message-related support into readProfile()
-		if (!message.getMentionedUsers().isEmpty()) {
+		if (!message.getMentions().getUsers().isEmpty()) {
 			Guild guild = message.getGuild();
 
 			if (guild != null) {
 				// Get the first mentioned user, validate them as a member
-				Member member = guild.getMember(message.getMentionedUsers().get(0));
+				Member member = guild.getMember(message.getMentions().getUsers().get(0));
 
 				if (member != null && member.getUser() != RPBot.selfUser() && registry.getProfile(member) == null) {
 					profile.getProfileRegistry().claimProfile(member, profile);

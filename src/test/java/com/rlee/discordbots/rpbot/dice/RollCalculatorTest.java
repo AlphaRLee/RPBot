@@ -8,9 +8,9 @@ import com.rlee.discordbots.rpbot.regitstry.ProfileRegistry;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.entities.TextChannel;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.User;
-import net.dv8tion.jda.api.requests.restaction.MessageAction;
+import net.dv8tion.jda.api.requests.restaction.MessageCreateAction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,7 +32,7 @@ public class RollCalculatorTest {
     @Mock private User author;
     @Mock private Member authorMember;
     @Mock private User selfUser;
-    @Mock private MessageAction messageAction;
+    @Mock private MessageCreateAction messageCreateAction;
     @Mock private ThreadLocalRandom threadLocalRandom;
     @Mock private Guild guild;
     @Mock private RPGame game;
@@ -48,8 +48,8 @@ public class RollCalculatorTest {
 
     private void mockPrinter(String content) {
         when(author.getAsMention()).thenReturn(authorMention);
-        when(channel.sendMessage(content)).thenReturn(messageAction);
-        doNothing().when(messageAction).queue();
+        when(channel.sendMessage(content)).thenReturn(messageCreateAction);
+        doNothing().when(messageCreateAction).queue();
     }
 
     private void verifyPrint(String content) {
