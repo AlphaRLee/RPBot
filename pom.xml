@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.rlee.discordbots</groupId>
     <artifactId>RPBot</artifactId>
-    <version>0.6.1 </version>
+    <version>0.6.2</version>
     <repositories>
         <repository>
             <id>jcenter</id>
@@ -15,7 +15,7 @@
         <dependency>
             <groupId>net.dv8tion</groupId>
             <artifactId>JDA</artifactId>
-            <version>4.2.0_247</version>
+            <version>6.7.0</version>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.dataformat</groupId>

@@ -4,7 +4,7 @@ import com.rlee.discordbots.rpbot.MessageListener;
 
 import com.rlee.discordbots.rpbot.Util;
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.entities.TextChannel;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 
 import java.awt.*;
 import java.util.Random;
@@ -74,7 +74,7 @@ public class CommandParser {
 		msgBuilder.setFooter("RP Bot - " + authorDescription[new Random().nextInt(authorDescription.length)], null);
 		msgBuilder.setTitle(errMsg, null);
 		msgBuilder.setDescription(errDesc);
-		channel.sendMessage(msgBuilder.build()).queue();
+		channel.sendMessageEmbeds(msgBuilder.build()).queue();
 	}
 
 	/**

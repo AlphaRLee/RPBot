@@ -82,11 +82,13 @@ public class RPBot {
 	private static void startJDA() {
 		try {
 			//Instantiate JDA api
-			JDABuilder builder = JDABuilder.createDefault(TOKEN);
+			JDABuilder builder = JDABuilder
+					.createDefault(TOKEN)
+					.enableIntents(GatewayIntent.MESSAGE_CONTENT, GatewayIntent.GUILD_MEMBERS, GatewayIntent.GUILD_MESSAGE_REACTIONS);
 			builder.setActivity(Activity.playing(activity));
 			jda = builder.build().awaitReady();
 			jda.addEventListener(new MessageListener(commandPrefix)); // Add event listener for messages
-		} catch (LoginException | IllegalArgumentException | InterruptedException e) {
+		} catch (IllegalArgumentException | InterruptedException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}	

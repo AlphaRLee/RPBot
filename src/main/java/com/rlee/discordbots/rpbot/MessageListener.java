@@ -13,15 +13,15 @@ import com.rlee.discordbots.rpbot.profile.CharProfile;
 import com.rlee.discordbots.rpbot.profile.ProfilePrinter;
 import com.rlee.discordbots.rpbot.reader.ProfileReader;
 import com.rlee.discordbots.rpbot.regitstry.ProfileRegistry;
-import net.dv8tion.jda.api.MessageBuilder;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.entities.MessageChannel;
-import net.dv8tion.jda.api.entities.TextChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
-import net.dv8tion.jda.api.events.message.guild.GuildMessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.MarkdownSanitizer;
+import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 
 public class MessageListener extends ListenerAdapter {
 
@@ -45,43 +45,44 @@ public class MessageListener extends ListenerAdapter {
 	
 	/**
 	 * General message received event
+	 * TODO: Delete, previously built for private DMs but new JDA API unifies all under onMessageReceived
 	 */
+//	@Override
+//	public void onMessageReceived(MessageReceivedEvent event) {
+//		String message = event.getMessage().getContentRaw();
+//
+//		if (message.toLowerCase().startsWith(COMMAND_PREFIX + "ping")) {
+//			MessageChannel channel = event.getChannel();
+//			// TextChannel textChannel = event.getTextChannel();
+//
+//			boolean canSendMessage = true;
+//			String output = "Pong! I'm growing to build up your tabletop RPG experience!"
+//					+ "\n```\nResponse ping time: "
+//					+ event.getJDA().getGatewayPing() + "\n```";
+//
+//			canSendMessage = event.getChannel().asTextChannel().canTalk();
+//
+//			if (!canSendMessage) {
+//				System.out.println("Error, RPBot cannot send message: \n\t" + output
+//						+ "\nIs it lacking MESSAGE_WRITE permission?");
+//				return;
+//			}
+//
+//			MessageCreateBuilder outputBuilder = new MessageCreateBuilder();
+//			outputBuilder.addContent(output);
+//
+//			channel.sendMessage(outputBuilder.build()).queue();
+//		}
+//	}
+
 	@Override
 	public void onMessageReceived(MessageReceivedEvent event) {
-		String message = event.getMessage().getContentRaw();
-
-		if (message.toLowerCase().startsWith(COMMAND_PREFIX + "ping")) {
-			MessageChannel channel = event.getChannel();
-			// TextChannel textChannel = event.getTextChannel();
-
-			boolean canSendMessage = true;
-			String output = "Pong! I'm growing to build up your tabletop RPG experience!"
-					+ "\n```\nResponse ping time: "
-					+ event.getJDA().getGatewayPing() + "\n```";
-
-			canSendMessage = event.getTextChannel().canTalk();
-
-			if (!canSendMessage) {
-				System.out.println("Error, RPBot cannot send message: \n\t" + output
-						+ "\nIs it lacking MESSAGE_WRITE permission?");
-				return;
-			}
-
-			MessageBuilder outputBuilder = new MessageBuilder();
-			outputBuilder.append(output);
-
-			channel.sendMessage(outputBuilder.build()).queue();
-		}
-	}
-
-	@Override
-	public void onGuildMessageReceived(GuildMessageReceivedEvent event) {
 		final int COMMAND_ARG = 0;
 		
 		Message message = event.getMessage();
 		Member member = event.getMember();
 		String content = message.getContentRaw();
-		TextChannel channel = event.getChannel();
+		TextChannel channel = event.getChannel().asTextChannel();
 		
 		if (content.startsWith(COMMAND_PREFIX)) {
 			content = content.substring(COMMAND_PREFIX.length()); //Get rid of command prefix from front
@@ -182,14 +183,15 @@ public class MessageListener extends ListenerAdapter {
 				break;
 			}
 
-			List<TextChannel> mentionedChannels = message.getMentionedChannels();
-			if (mentionedChannels.isEmpty()) {
-				event.getChannel().sendMessage("Sorry, you must mention a **#channel** to read the profile from!").queue();
+			List<GuildChannel> mentionedChannels = message.getMentions().getChannels();
+			if (mentionedChannels.isEmpty() || !(mentionedChannels.get(0) instanceof TextChannel)) {
+				event.getChannel().sendMessage("Sorry, you must mention a text **#channel** to read the profile from!").queue();
 				return;
 			}
-			
+
+			TextChannel mentionedChannel = (TextChannel) mentionedChannels.get(0);
 			//Operation blocks thread until request is completed. Avoid using the .complete() method when possible!
-			Message sourceMessage = mentionedChannels.get(0).retrieveMessageById(args[2]).complete();
+			Message sourceMessage = mentionedChannel.retrieveMessageById(args[2]).complete();
 
 			ProfileReader reader = new ProfileReader();
 			CharProfile profile = reader.readProfileFromMessage(sourceMessage, game.getProfileRegistry());
@@ -309,17 +311,16 @@ public class MessageListener extends ListenerAdapter {
 	}
 
 	// TODO: Delete test function
-	private void readCmd(ProfileRegistry profileRegistry, GuildMessageReceivedEvent event) {
+	private void readCmd(ProfileRegistry profileRegistry, MessageReceivedEvent event) {
 		ProfileReader reader = new ProfileReader();
 		Message message = event.getMessage();
-		List<TextChannel> mentionedChannels = message.getMentionedChannels();
+		List<GuildChannel> mentionedChannels = message.getMentions().getChannels();
 
-		if (mentionedChannels.isEmpty()) {
-			event.getChannel().sendMessage("Sorry, you must mention a #channel to read the character profiles from!").queue();
-			return;
+		if (mentionedChannels.isEmpty() || !(mentionedChannels.get(0) instanceof TextChannel)) {
+			event.getChannel().sendMessage("Sorry, you must mention a text #channel to read the character profiles from!").queue();
 		}
 
-		reader.readProfilesFromChannel(profileRegistry, mentionedChannels.get(0), 50);
+		reader.readProfilesFromChannel(profileRegistry, (TextChannel) mentionedChannels.get(0), 50);
 		event.getChannel().sendMessage("Character profiles read from " + mentionedChannels.get(0).getAsMention() + "!").queue();
 	}
 
@@ -691,7 +692,7 @@ public class MessageListener extends ListenerAdapter {
 	private Member getMember(Message message, MessageChannel channel, String memberName) {
 		Member member = null;
 		if (!Util.isEmptyString(memberName)) {
-			List<Member> mentionedMembers = message.getMentionedMembers();
+			List<Member> mentionedMembers = message.getMentions().getMembers();
 			if (!mentionedMembers.isEmpty()) {
 				member = mentionedMembers.get(0);
 			}
