@@ -42,38 +42,6 @@ public class MessageListener extends ListenerAdapter {
 	public static void setCommandPrefix(String prefix) {
 		COMMAND_PREFIX = prefix;
 	}
-	
-	/**
-	 * General message received event
-	 * TODO: Delete, previously built for private DMs but new JDA API unifies all under onMessageReceived
-	 */
-//	@Override
-//	public void onMessageReceived(MessageReceivedEvent event) {
-//		String message = event.getMessage().getContentRaw();
-//
-//		if (message.toLowerCase().startsWith(COMMAND_PREFIX + "ping")) {
-//			MessageChannel channel = event.getChannel();
-//			// TextChannel textChannel = event.getTextChannel();
-//
-//			boolean canSendMessage = true;
-//			String output = "Pong! I'm growing to build up your tabletop RPG experience!"
-//					+ "\n```\nResponse ping time: "
-//					+ event.getJDA().getGatewayPing() + "\n```";
-//
-//			canSendMessage = event.getChannel().asTextChannel().canTalk();
-//
-//			if (!canSendMessage) {
-//				System.out.println("Error, RPBot cannot send message: \n\t" + output
-//						+ "\nIs it lacking MESSAGE_WRITE permission?");
-//				return;
-//			}
-//
-//			MessageCreateBuilder outputBuilder = new MessageCreateBuilder();
-//			outputBuilder.addContent(output);
-//
-//			channel.sendMessage(outputBuilder.build()).queue();
-//		}
-//	}
 
 	@Override
 	public void onMessageReceived(MessageReceivedEvent event) {
